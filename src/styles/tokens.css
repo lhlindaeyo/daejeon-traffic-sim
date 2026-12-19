@@ -1,0 +1,26 @@
+/* 🎨 디자인 토큰: 색상, 글꼴, 간격은 여기서만 정하고 다른 곳에서는 변수로 씁니다. */
+:root {
+  --color-bg: #f7f8fa;
+  --color-surface: #ffffff;
+  --color-text: #1b1f24;
+  --color-text-muted: #6b7280;
+  --color-primary: #2563eb;
+  --color-border: #e5e7eb;
+
+  /* 혼잡도 색상 */
+  --color-traffic-smooth: #22c55e;
+  --color-traffic-slow: #f59e0b;
+  --color-traffic-jam: #ef4444;
+
+  --font-family: 'Pretendard', system-ui, sans-serif;
+  --font-size-sm: 13px;
+  --font-size-md: 15px;
+  --font-size-lg: 20px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 16px;
+  --space-4: 24px;
+
+  --radius: 8px;
+}

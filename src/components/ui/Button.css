@@ -1,0 +1,10 @@
+.ui-button {
+  padding: var(--space-2) var(--space-3);
+  border: none;
+  border-radius: var(--radius);
+  background: var(--color-primary);
+  color: #fff;
+  font-size: var(--font-size-md);
+  cursor: pointer;
+}
+.ui-button:disabled { opacity: 0.5; cursor: default; }
