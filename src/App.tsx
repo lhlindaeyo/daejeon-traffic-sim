@@ -1,5 +1,5 @@
-import { MainPage } from './pages/MainPage';
+import { SimulatorPage } from './pages/SimulatorPage';
 
 export default function App() {
-  return <MainPage />;
+  return <SimulatorPage />;
 }

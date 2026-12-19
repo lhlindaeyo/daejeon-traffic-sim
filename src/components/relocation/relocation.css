@@ -1,0 +1,60 @@
+/* 🎨 재배치 탭 */
+
+/* 대여소 찾기 */
+.finder { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.finder-filter { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin: 10px 0 8px; }
+.finder-filter button { border: 1.5px solid var(--line); background: #fff; border-radius: 12px; padding: 6px 4px; font-size: 13px; font-weight: 700; color: var(--sub); }
+.finder-filter b { display: block; font-size: 20px; line-height: 1.2; color: var(--ink); }
+.finder-filter .over b { color: var(--blue-d); }
+.finder-filter .short b { color: var(--orange-d); }
+.finder-filter button[aria-pressed='true'] { border-color: var(--ink); background: #f4f8fb; }
+.finder-list { overflow: auto; margin: 8px -8px -8px; flex: 1; min-height: 0; }
+.finder-list > button { display: flex; width: 100%; gap: 10px; align-items: center; border: 0; background: none; text-align: left; padding: 8px; border-radius: 12px; }
+.finder-list > button:hover, .finder-list .on { background: #eff6fb; }
+.finder-list i { font-style: normal; flex: none; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; color: #fff; font-weight: 800; background: #7a8794; }
+.finder-list .short i { background: var(--orange); color: #2b1900; }
+.finder-list .over i { background: #087cbb; }
+.finder-list span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.finder-list em { font-style: normal; margin-left: auto; flex: none; font-size: 13px; font-weight: 700; }
+
+/* 대여소 정보 */
+.station { flex: none; }
+.station-n { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0; }
+.station-n div { background: #f2f7fb; border-radius: 12px; padding: 8px 12px; }
+.station-n b { font-size: 26px; line-height: 1.15; display: block; }
+.station svg { width: 100%; height: 64px; display: block; }
+.station-rec { display: grid; gap: 6px; margin-top: 8px; }
+.station-rec button { display: flex; justify-content: space-between; gap: 8px; text-align: left; }
+.station-rec span:last-child { flex: none; }
+
+/* 작업 목록 */
+.jobs { display: flex; flex-direction: column; flex: 0 1 auto; min-height: 0; }
+.jobs ol { overflow: auto; min-height: 96px; margin: 8px 0; padding: 0; list-style: none; }
+.jobs li { padding: 10px 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 8px; align-items: center; }
+.jobs span.a, .jobs span.b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.jobs span.a::before, .jobs span.b::before { content: ''; display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--blue); margin-right: 7px; }
+.jobs span.b::before { background: var(--orange); }
+.jobs .x { border: 0; background: none; color: var(--sub); font-size: 13px; text-decoration: underline; padding: 6px 0; justify-self: end; }
+.jobs .late { color: var(--danger); }
+
+/* 재생 막대와 결과 */
+.play { display: flex; gap: 14px; align-items: center; }
+.play-btn { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--blue); color: #fff; font-size: 15px; }
+.play input { flex: 1; accent-color: var(--blue); height: 28px; }
+.play-clock { font-weight: 800; font-size: 20px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.result { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 12px; border-top: 1px solid var(--line); padding-top: 12px; }
+.result b { display: block; font-size: 24px; line-height: 1.2; white-space: nowrap; }
+.result s { color: var(--sub); font-size: 17px; font-weight: 600; text-decoration: none; }
+
+@media (max-width: 1099px) {
+  .finder-list { max-height: 340px; }
+  .jobs .b1 { position: sticky; bottom: 10px; }
+}
+@media (max-width: 620px) {
+  .result { grid-template-columns: 1fr 1fr; }
+  .play { flex-wrap: wrap; }
+  .play input { order: 5; flex-basis: 100%; }
+  .play .seg { margin-left: auto; }
+  .play .seg button { padding: 8px; }
+  .play-clock { font-size: 17px; }
+}

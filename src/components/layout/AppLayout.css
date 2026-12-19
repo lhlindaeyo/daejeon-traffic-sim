@@ -1,23 +1,35 @@
-.app-layout {
-  display: grid;
-  grid-template-columns: 300px 1fr;
-  grid-template-rows: 56px 1fr;
-  height: 100vh;
+/* 🎨 화면 배치: 3D 지도가 뒤에 깔리고, 위에 머리글 / 왼쪽 / 오른쪽 / 아래 가운데 패널이 뜹니다. */
+.ui {
+  position: fixed; inset: 0; pointer-events: none; display: grid;
+  grid-template: auto minmax(0, 1fr) auto / 300px minmax(0, 1fr) 330px;
+  grid-template-areas: 'h h h' 'l . r' 'l m r';
+  gap: 14px; padding: 14px;
 }
-.app-header {
-  grid-column: 1 / -1;
-  display: flex;
-  align-items: center;
-  padding: 0 var(--space-3);
-  background: var(--color-surface);
-  border-bottom: 1px solid var(--color-border);
-  font-size: var(--font-size-lg);
-  font-weight: 700;
+.ui > * { pointer-events: auto; }
+.ui-left { grid-area: l; display: flex; flex-direction: column; gap: 14px; min-height: 0; }
+.ui-right { grid-area: r; display: flex; flex-direction: column; gap: 14px; min-height: 0; overflow: auto; border-radius: var(--radius-panel); }
+.ui-mid { grid-area: m; align-self: end; }
+
+.app-header { grid-area: h; display: flex; align-items: center; gap: 14px; padding: 8px 14px !important; }
+.app-header img { height: 38px; display: block; }
+.app-header h1 { font-size: 16px; margin: 0; font-weight: 800; color: var(--blue-d); white-space: nowrap; }
+.app-when { display: flex; gap: 8px; align-items: center; margin-left: auto; }
+.app-when .f { width: auto; }
+
+@media (max-width: 1279px) {
+  .app-weather, .app-header h1 { display: none; }
+  .ui { grid-template-columns: 270px minmax(0, 1fr) 290px; }
 }
-.app-sidebar {
-  padding: var(--space-3);
-  background: var(--color-surface);
-  border-right: 1px solid var(--color-border);
-  overflow-y: auto;
+@media (max-width: 1099px) {
+  .ui { position: static; display: flex; flex-direction: column; gap: 12px; padding: 12px; }
+  .app-header { order: -3; flex-wrap: wrap; gap: 10px; }
+  .app-header .seg[role='tablist'] { flex: 1; }
+  .app-when { margin: 0; width: 100%; flex-wrap: wrap; }
+  .app-when .f { flex: 1 1 120px; }
+  .app-when .seg { flex: 1 1 100%; }
+  .app-when .c:not(.app-weather) { margin-left: auto; }
+  /* 좁은 화면: 탭 1은 대여소 정보 → 재생, 탭 2는 비교 카드 → 경로 순서 */
+  .ui-right.tab1, .ui-mid.tab2 { order: -2; }
+  .ui-mid.tab1, .ui-right.tab2 { order: -1; }
+  .ui-mid { align-self: stretch; }
 }
-.app-main { position: relative; overflow: hidden; }

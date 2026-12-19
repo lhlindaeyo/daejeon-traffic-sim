@@ -1,7 +1,11 @@
-// 🎨 순수 UI: props만 받아서 그립니다. 동작은 onClick으로 바깥에서 받습니다.
+// 🎨 버튼: primary(주황, 큰 버튼), soft(연파랑)
 import type { ButtonHTMLAttributes } from 'react';
-import './Button.css';
+import './ui.css';
 
-export function Button(props: ButtonHTMLAttributes<HTMLButtonElement>) {
-  return <button className="ui-button" {...props} />;
+interface Props extends ButtonHTMLAttributes<HTMLButtonElement> {
+  variant?: 'primary' | 'soft';
+}
+
+export function Button({ variant = 'soft', className = '', ...rest }: Props) {
+  return <button className={`${variant == 'primary' ? 'b1' : 'b2'} ${className}`} {...rest} />;
 }

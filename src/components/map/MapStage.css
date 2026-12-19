@@ -1,0 +1,28 @@
+/* 🎨 3D 지도 무대와 지도 위 라벨, 안내, 확대 버튼 */
+.stage { position: fixed; inset: 0; overflow: hidden; background: linear-gradient(#e4f0f8, #f6fafc); }
+.stage canvas { display: block; touch-action: none; }
+.stage-load { position: absolute; inset: 0; display: grid; place-items: center; color: var(--blue-d); font-weight: 700; }
+
+.map-labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.map-labels div { position: absolute; left: 0; top: 0; white-space: nowrap; font-size: 13px; font-weight: 700; will-change: transform; }
+.map-labels .d { color: #4c6d87; font-size: 14px; text-shadow: 0 0 4px #fff, 0 0 4px #fff, 0 0 8px #fff; }
+.map-labels .t { background: #fff; border-radius: 99px; padding: 3px 10px; box-shadow: 0 3px 10px #0a3c6430; }
+.map-labels .short { color: var(--orange-d); }
+.map-labels .over { color: var(--blue-d); }
+.map-labels .sel, .map-labels .pl { background: var(--ink); color: #fff; }
+.map-labels .bs { color: var(--orange-d); }
+.map-labels .br { background: var(--blue-d); color: #fff; }
+
+.map-zoom { position: absolute; right: 360px; top: 84px; display: grid; gap: 6px; z-index: 2; }
+.map-zoom button { width: 44px; height: 44px; border: 0; border-radius: 12px; background: #fff; box-shadow: var(--shadow-float); font-size: 20px; color: var(--blue-d); }
+.map-zoom button:last-child { font-size: 13px; font-weight: 700; }
+
+.map-hint { position: absolute; left: 50%; top: 84px; transform: translateX(-50%); background: var(--ink); color: #fff; border-radius: 99px; padding: 9px 18px; font-weight: 700; display: flex; gap: 12px; align-items: center; z-index: 2; white-space: nowrap; }
+.map-hint button { border: 0; background: #ffffff26; color: #fff; border-radius: 99px; padding: 3px 12px; font-size: 13px; }
+
+@media (max-width: 1279px) { .map-zoom { right: 320px; } }
+@media (max-width: 1099px) {
+  .stage { position: sticky; top: 0; height: 46vh; inset: auto; z-index: 3; box-shadow: 0 8px 20px #0a3c6420; }
+  .map-hint { top: 10px; max-width: calc(100% - 76px); font-size: 13px; padding: 7px 14px; white-space: normal; }
+  .map-zoom { right: 10px; top: 10px; }
+}

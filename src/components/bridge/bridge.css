@@ -1,0 +1,31 @@
+/* 🎨 대덕대교 시간 비교 탭 */
+.cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.cards > button { border: 2px solid transparent; border-radius: 14px; background: #eff4f8; text-align: left; padding: 12px 14px; display: block; }
+.cards > button[aria-pressed='true'] { border-color: var(--ink); }
+.cards .win { background: linear-gradient(150deg, #087cbb, #0068a8); color: #fff; }
+.cards .win small { color: #ddf1fd; }
+.cards b { font-size: 32px; line-height: 1.15; display: block; font-weight: 800; }
+
+.bar { display: flex; height: 24px; border-radius: 7px; overflow: hidden; font-size: 13px; font-weight: 700; margin-top: 8px; }
+.bar i { font-style: normal; display: grid; place-items: center; overflow: hidden; white-space: nowrap; }
+.walk { background: var(--leg-walk); color: #33404d; }
+.wait { background: var(--leg-wait); color: #6e4100; }
+.bus { background: var(--leg-bus); color: #2b1900; }
+.bike { background: var(--leg-bike); color: #04263b; }
+.win .bike { background: #a9ddf8; }
+
+.why { font-weight: 700; margin: 0 0 12px; font-size: 17px; }
+
+.route-steps { display: flex; flex-direction: column; min-height: 0; }
+.route-steps ol { list-style: none; margin: 10px 0 0; padding: 0; overflow: auto; }
+.route-steps li { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); }
+.route-steps i { font-style: normal; font-size: 13px; font-weight: 700; border-radius: 8px; text-align: center; padding: 3px 0; align-self: start; }
+
+.trip details summary { cursor: pointer; font-weight: 700; padding: 4px 0; }
+
+.key { display: flex; gap: 12px; flex-wrap: wrap; font-size: 13px; color: var(--sub); margin-top: 10px; }
+.key i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 5px; }
+
+@media (max-width: 620px) {
+  .cards { grid-template-columns: 1fr; }
+}

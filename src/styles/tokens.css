@@ -1,26 +1,33 @@
-/* 🎨 디자인 토큰: 색상, 글꼴, 간격은 여기서만 정하고 다른 곳에서는 변수로 씁니다. */
+/* 🎨 디자인 토큰: 색상, 글꼴, 모서리, 그림자는 여기서만 정하고 다른 곳에서는 변수로 씁니다.
+   타슈로 색: 파랑 = 과집·타슈, 주황 = 부족·버스, 회색 = 적정·걷기 */
 :root {
-  --color-bg: #f7f8fa;
-  --color-surface: #ffffff;
-  --color-text: #1b1f24;
-  --color-text-muted: #6b7280;
-  --color-primary: #2563eb;
-  --color-border: #e5e7eb;
+  color-scheme: light;
 
-  /* 혼잡도 색상 */
-  --color-traffic-smooth: #22c55e;
-  --color-traffic-slow: #f59e0b;
-  --color-traffic-jam: #ef4444;
+  --blue: #0a8bd0;
+  --blue-d: #0068a8;
+  --blue-l: #e6f4fc;
+  --orange: #f2a83a;
+  --orange-d: #8f5300;
+  --orange-l: #fff1da;
+  --ink: #1b2430;
+  --sub: #566273;
+  --line: #dfe7ee;
+  --gray: #b7c1cb;
 
-  --font-family: 'Pretendard', system-ui, sans-serif;
-  --font-size-sm: 13px;
-  --font-size-md: 15px;
-  --font-size-lg: 20px;
+  --bg: #edf4f9;
+  --panel: #fffffff7;
+  --soft: #ebf1f6;
+  --danger: #b3261e;
 
-  --space-1: 4px;
-  --space-2: 8px;
-  --space-3: 16px;
-  --space-4: 24px;
+  /* 경로 막대: 걷기, 버스 대기, 버스, 타슈 */
+  --leg-walk: #c9d1d9;
+  --leg-wait: #f9ddae;
+  --leg-bus: var(--orange);
+  --leg-bike: #39a9e3;
 
-  --radius: 8px;
+  --font: Pretendard, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  --radius-panel: 18px;
+  --radius: 12px;
+  --shadow-panel: 0 10px 30px #0a3c6420, 0 1px 0 #fff inset;
+  --shadow-float: 0 4px 12px #0a3c6422;
 }

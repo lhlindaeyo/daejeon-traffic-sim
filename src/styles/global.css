@@ -1,11 +1,27 @@
 @import './tokens.css';
 
-* { box-sizing: border-box; }
-
+* { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+html, body, #root { height: 100%; margin: 0; }
 body {
-  margin: 0;
-  font-family: var(--font-family);
-  font-size: var(--font-size-md);
-  color: var(--color-text);
-  background: var(--color-bg);
+  font: 15px/1.45 var(--font);
+  color: var(--ink);
+  background: var(--bg);
+  overflow: hidden;
+}
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid #0a8bd088; outline-offset: 2px; }
+h2 { font-size: 16px; margin: 0; font-weight: 800; }
+small, .s { font-size: 13px; color: var(--sub); }
+
+/* 작은 배치 도우미 */
+.row { display: flex; align-items: center; gap: 8px; }
+.sp { margin-left: auto; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
+@media (max-width: 1099px) {
+  body { overflow: auto; }
 }
