@@ -1,1 +1,0 @@
-{"root":["./src/app.tsx","./src/main.tsx","./src/vite-env.d.ts","./src/components/layout/applayout.tsx","./src/components/ui/button.tsx","./src/components/ui/congestionbadge.tsx","./src/hooks/useintersections.ts","./src/hooks/usesimulation.ts","./src/mocks/intersections.ts","./src/pages/mainpage.tsx","./src/types/traffic.ts"],"version":"5.9.3"}
