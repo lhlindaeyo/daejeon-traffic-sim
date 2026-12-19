@@ -3,6 +3,8 @@
 화면은 `design/prototype/tashu-relocation.html` 프로토타입과 똑같이 React로 옮겨 두었습니다.
 지금은 수요와 재고가 **예시 수치**이고, 계산은 브라우저 안에서 돌아갑니다.
 
+백엔드 API 제안과 연결 방법은 [README의 9. 백엔드 개발 안내](../README.md#9-백엔드-개발-안내)에 있습니다.
+
 ## 화면 목록
 
 | 화면 | 컴포넌트 | 받는 데이터 (src/types/tashu.ts) |
