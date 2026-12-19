@@ -108,6 +108,8 @@
 
 카드를 세 개로 나눈 이유는 줄어든 시간이 **타슈 덕분인지, 재배치 덕분인지** 구분하기 위해서입니다. 버스만 타는 편이 빠르면 그대로 알려 줍니다.
 
+탭 1에서 아직 `1시간 후 보기`를 누르지 않았다면 세 번째 카드에 "결과를 계산하세요"가 뜹니다. 이 카드를 누르면 탭 1의 작업 목록으로 재배치를 실행하고 재배치 후 경로를 계산합니다.
+
 ### 고를 수 있는 조건
 
 - **방향:** 둔산→연구단지, 연구단지→둔산
@@ -253,7 +255,7 @@ npm run build    # dist/에 배포용 파일
 ├── README.md
 ├── index.html
 ├── design/prototype/        🎨 디자인 원본 HTML
-├── docs/                    화면 사진, 인수인계 문서(HANDOFF.md)
+├── docs/                    화면 사진
 ├── public/                  🎨 로고
 └── src/
     ├── styles/              🎨 디자인 토큰 (색, 글꼴, 그림자)
@@ -375,6 +377,23 @@ export function makeBase(date: string, min: number): StationBase[] {
 
 `src/types/tashu.ts`의 `StationBase { n, o, r }`가 이 값을 담는 모양입니다. 모양을 바꿀 일이 생기면 디자인 담당에게 먼저 알려 주세요.
 
+#### 화면별로 받는 데이터
+
+모든 값은 `src/hooks/useTashuSim.ts` 한 곳에서 만들어 화면으로 넘깁니다. 데이터 모양은 `src/types/tashu.ts`에 있습니다. 컴포넌트 경로는 `src/components/` 기준입니다.
+
+| 화면 | 컴포넌트 | 받는 데이터 |
+|---|---|---|
+| 머리글 | `layout/AppHeader` | 날짜, 시작 시각, 날씨 |
+| 작업 조건 | `relocation/WorkConditions` | `TruckSettings`, `DEPOTS` |
+| 대여소 찾기 | `relocation/StationFinder` | `Station[]`, `StationInfo[]` |
+| 대여소 정보 | `relocation/StationDetail` | `StationDetailData` (1시간 그래프, 추천) |
+| 작업 목록 | `relocation/JobList` | `Job`, `Plan` |
+| 재생 막대 | `relocation/PlaybackBar` | `ResultSummary` |
+| 이동 조건 | `bridge/TripConditions` | `TripSettings`, `PLACES` |
+| 비교 카드 | `bridge/RouteCompare` | `Route[]` (버스만 / 재배치 전 / 재배치 후) |
+| 경로 단계 | `bridge/RouteSteps` | `Route` |
+| 3D 지도 | `map/MapStage` → `features/map/TashuScene` | `SceneView` |
+
 ### 9.5 서버 폴더 (안)
 
 ```text
@@ -442,7 +461,9 @@ export function makeBase(date: string, min: number): StationBase[] {
 - [ ] 타슈 이용내역으로 시간대별 대여·반납 계산 (`/api/demand`)
 - [ ] 실제 기록과 비교해 예측 오차 확인
 - [ ] 타슈 API로 실시간 자전거 수 연결, 재고 기록 저장 (`/api/stock`)
+- [ ] '실시간' 모드에서 자전거 수를 주기적으로 새로고침
 - [ ] 대전 버스 도착 정보 연결
+- [ ] 버스 배차 간격과 다리 구간 버스 속도를 실제 값으로 (`features/simulation/bridge.ts`)
 - [ ] 대덕대교 자전거 통행 여건 현장 확인
 - [ ] 재배치 기사에게 판정 기준과 화면 확인받기
 - [ ] 배포 전에 로고와 데이터 이용 조건 확인
