@@ -17,9 +17,11 @@ interface Props {
   time: number;
   onTime: (m: number) => void;
   weather: string;
+  dataLabel: string;
+  loading?: boolean;
 }
 
-export function AppHeader({ tab, onTab, mode, onMode, date, onDate, time, onTime, weather }: Props) {
+export function AppHeader({ tab, onTab, mode, onMode, date, onDate, time, onTime, weather, dataLabel, loading }: Props) {
   return (
     <Panel as="header" className="app-header">
       <img alt="타슈로" src="/tashu-logo.png" />
@@ -32,7 +34,7 @@ export function AppHeader({ tab, onTab, mode, onMode, date, onDate, time, onTime
           {TIMES.map((m) => <option key={m} value={m}>{clock(m)}</option>)}
         </select>
         <Chip className="app-weather">{weather}</Chip>
-        <Chip kind="short">예시 수치</Chip>
+        <Chip kind={!loading && dataLabel === '예시 수치' ? 'short' : undefined}>{loading ? '불러오는 중' : dataLabel}</Chip>
       </div>
     </Panel>
   );

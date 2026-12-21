@@ -1,13 +1,14 @@
 // ⚙️ 재배치 계산: 화면과 분리된 순수 함수들입니다.
 import { rates, startStock } from '../../mocks/demand';
 import { DEPOTS, STATIONS, dist } from './stations';
-import type { Job, Plan, SimResult, StationBase, StationInfo, TruckSettings } from '../../types/tashu';
+import type { Job, Plan, RemoteBase, SimResult, StationBase, StationInfo, TruckSettings } from '../../types/tashu';
 
 /** 시뮬레이션 길이(분) */
 export const SPAN = 60;
 
 /** 시작 시점의 재고와 수요 */
-export function makeBase(date: string, min: number): StationBase[] {
+export function makeBase(date: string, min: number, remote?: RemoteBase | null): StationBase[] {
+  if (remote) return STATIONS.map((s) => remote.byId[s.id] ?? { n: 0, o: 0, r: 0 });
   const h = min / 60;
   return STATIONS.map((s) => ({ n: startStock(s, date, h), ...rates(s, date, h + 0.5) }));
 }

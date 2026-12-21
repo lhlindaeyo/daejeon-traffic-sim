@@ -150,3 +150,15 @@ export interface TripSettings {
   /** 다리 구간 버스 속도(km/h) */
   vb: number;
 }
+
+export type DataSource = 'mock' | 'history-reconstructed' | 'typical' | 'sumo-demo' | 'tashu-api';
+export interface RemoteBase {
+  key: string;
+  byId: Record<string, StationBase>;
+  source: DataSource;
+  estimated: boolean;
+}
+export interface BridgeSpeed {
+  scenario: 'pre' | 'post';
+  by15: { t: number; d0: number | null; d1: number | null }[];
+}
