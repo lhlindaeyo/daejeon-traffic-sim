@@ -501,3 +501,10 @@ export function makeBase(date: string, min: number): StationBase[] {
 **라이브러리**
 
 - [Three.js](https://threejs.org), [Pretendard](https://github.com/orioncactus/pretendard), [React](https://react.dev), [Vite](https://vite.dev)
+
+#### 3D 지도 데이터
+
+- `GET /api/traffic/network`는 차량 도로 최대 3,000개의 지도 좌표를 반환합니다. 지도에서 한 번 불러옵니다.
+- `GET /api/traffic?date&time`은 선택한 날짜의 통제 전후 시나리오와 15분 속도·교통량·혼잡도 배열을 반환합니다. 각 배열의 순서는 도로망과 같습니다. 시뮬레이션 시간 밖에서는 빈 배열을 반환합니다.
+- `GET /api/tashu/trips?date&time`은 대여소 사이 이동과 요청 시각 기준 대여·반납 분을 반환합니다. 선택한 날의 이력, SUMO 타슈 이동, 또는 가까운 같은 요일 이력을 사용합니다.
+- 지도 ‘교통’ 버튼에서 표시를 전환할 수 있습니다. 차량 상자는 집계 교통량의 시각화이며 자전거 이동 선은 대여소 사이를 보간합니다.

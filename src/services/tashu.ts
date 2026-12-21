@@ -1,4 +1,4 @@
-import type { BridgeSpeed, DataSource, RemoteBase, StationBase } from '../types/tashu';
+import type { BridgeSpeed, DataSource, RemoteBase, StationBase, TrafficNet, TrafficSlots, TashuTrip } from '../types/tashu';
 
 interface Stock {
   estimated: boolean;
@@ -53,3 +53,10 @@ export async function fetchBridge(date: string, min: number): Promise<BridgeSpee
     }),
   };
 }
+
+export async function fetchTrafficNet(): Promise<TrafficNet | null> {
+  return request<TrafficNet>('traffic/network', '', 0);
+}
+export const fetchTraffic = (date: string, min: number) => request<TrafficSlots>('traffic', date, min);
+export const fetchTrips = (date: string, min: number) =>
+  request<{ source: string; trips: TashuTrip[] }>('tashu/trips', date, min);

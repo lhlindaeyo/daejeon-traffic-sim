@@ -162,3 +162,14 @@ export interface BridgeSpeed {
   scenario: 'pre' | 'post';
   by15: { t: number; d0: number | null; d1: number | null }[];
 }
+
+export interface TrafficNet {
+  edges: { id: string; name: string; lanes: number; len_m: number; vfree_kmh: number; pts: [number, number][] }[];
+}
+export interface TrafficSlots {
+  scenario: 'pre' | 'post';
+  source: 'sumo-demo' | 'none';
+  slot_min: number;
+  slots: { t: string; lv: number[]; v: (number | null)[]; q: number[] }[];
+}
+export interface TashuTrip { a: string; b: string; t0: number; t1: number }

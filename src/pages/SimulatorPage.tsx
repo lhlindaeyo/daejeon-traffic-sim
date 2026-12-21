@@ -48,7 +48,7 @@ export function SimulatorPage() {
 
   return (
     <>
-      <MapStage view={sim.sceneView} onPick={onPick} sceneRef={scene}>
+      <MapStage view={sim.sceneView} onPick={onPick} sceneRef={scene} onTraffic={sim.setShowTraffic} tripSource={sim.tripSource}>
         {showHint && <MapHint loadingFrom={sim.src != null ? STATIONS[sim.src].name : null} onCancel={a.cancelLoad} />}
       </MapStage>
       {tab == 1 ? (

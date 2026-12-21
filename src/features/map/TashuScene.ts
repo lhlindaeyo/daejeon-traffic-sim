@@ -4,8 +4,9 @@ import * as T from 'three';
 import { MapControls } from 'three/addons/controls/MapControls.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { MAP } from '../traffic-data';
+import { TrafficLayer } from './TrafficLayer';
 import { STATIONS } from '../simulation/stations';
-import type { Job, Place, Route, StationKind, XZ } from '../../types/tashu';
+import type { Job, Place, Route, StationKind, TashuTrip, TrafficNet, TrafficSlots, XZ } from '../../types/tashu';
 
 /** 🎨 3D 색상 (src/styles/tokens.css와 맞춤) */
 const COLOR = {
@@ -23,6 +24,10 @@ const COLOR = {
 
 export interface SceneView {
   tab: 1 | 2;
+  traffic: { net: TrafficNet; slots: TrafficSlots; startMin: number } | null;
+  trips: TashuTrip[];
+  clock: number;
+  showTraffic: boolean;
   /** 지금 시각 자전거 수 */
   value: (i: number) => number;
   /** 지금 시각 판정 */
@@ -85,6 +90,8 @@ export class TashuScene {
   private busM!: T.Mesh;
   private rider!: T.Mesh;
   private ring!: T.Mesh;
+  private traffic!: TrafficLayer;
+  private decorativeRoads!: T.InstancedMesh;
   private KC = { over: new T.Color(COLOR.blue), short: new T.Color(COLOR.orange), ok: new T.Color(COLOR.gray) };
 
   private view: SceneView | null = null;
@@ -236,7 +243,7 @@ export class TashuScene {
     }
 
     // 도로
-    const road = inst(new T.BoxGeometry(1, 0.05, 0.62), mat('#FFFFFF'), MAP.roads.length, false);
+    const road = this.decorativeRoads = inst(new T.BoxGeometry(1, 0.05, 0.62), mat('#FFFFFF'), MAP.roads.length, false);
     MAP.roads.forEach(([a, b, c, d], i) => this.put(road, i, (a + c) / 2, 0.42, (b + d) / 2, Math.hypot(c - a, d - b) + 0.5, 1, 1, -Math.atan2(d - b, c - a)));
 
     // 흰 벽과 움푹한 파란 바닥의 건물
@@ -329,6 +336,7 @@ export class TashuScene {
       m.visible = false;
       this.sc.add(m);
     }
+    this.traffic = new TrafficLayer(this.sc, this.rider, GATE);
     this.ring = new T.Mesh(new T.TorusGeometry(1.5, 0.12, 8, 40).rotateX(Math.PI / 2), mat(COLOR.ink));
     this.ring.visible = false;
     this.sc.add(this.ring);
@@ -338,6 +346,15 @@ export class TashuScene {
   setView(v: SceneView) {
     const tabChanged = this.view?.tab != v.tab;
     this.view = v;
+    const minute = (v.traffic?.startMin ?? 0) + v.clock;
+    const slot = v.traffic?.slots.slots.find(({ t }) => {
+      const [h, m] = t.split(':').map(Number);
+      const start = h * 60 + m;
+      return start <= minute && minute < start + 15;
+    });
+    this.traffic.set(v.traffic?.net ?? null, slot ?? null, v.trips, v.clock, v.showTraffic);
+    this.decorativeRoads.visible = !this.traffic.active;
+    this.kick();
     if (tabChanged) this.lastK = 0;
     if (v.tab == 1) {
       this.movers = [];
@@ -637,7 +654,9 @@ export class TashuScene {
     }
     ctl.update();
     this.animateMovers(ts);
-    if (this.dirty <= 0) return;
+    if (this.calm && this.dirty <= 0) return;
+    const mapMoving = this.traffic.draw(ts, this.K > 1.6, this.calm);
+    if (this.dirty <= 0 && !mapMoving) return;
     this.dirty--;
     this.draw();
   };
