@@ -39,3 +39,7 @@
 .traffic-legend span:nth-child(5) { background: var(--traffic-heavy); }
 @media (max-width: 1279px) { .map-traffic { right: 320px; } }
 @media (max-width: 1099px) { .map-traffic { right: 8px; bottom: 8px; left: 8px; justify-content: flex-end; } }
+@media (min-width: 1100px) {
+  .stage:has(+ .ui .ui-mid.tab1 .result) .map-traffic { bottom: 174px; }
+  .stage:has(+ .ui .ui-mid.tab2 .cards) .map-traffic { bottom: 240px; }
+}
