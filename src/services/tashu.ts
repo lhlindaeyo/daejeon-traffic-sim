@@ -1,6 +1,9 @@
 import type { BridgeSpeed, DataSource, RemoteBase, StationBase, TrafficNet, TrafficSlots, TashuTrip } from '../types/tashu';
 
+import { isStatic, requestStatic } from './staticData';
+
 interface Stock {
+  representative?: boolean;
   estimated: boolean;
   source: DataSource;
   stations: { id: string; n: number }[];
@@ -14,6 +17,7 @@ interface BridgeResponse {
 }
 
 async function request<T>(endpoint: string, date: string, min: number): Promise<T | null> {
+  if (isStatic) return requestStatic<T>(endpoint, date, min);
   const time = [Math.floor(min / 60), min % 60].map((n) => String(n).padStart(2, '0')).join(':');
   try {
     const res = await fetch(`/api/${endpoint}?${new URLSearchParams({ date, time })}`, {
@@ -34,7 +38,7 @@ export async function fetchBase(date: string, min: number): Promise<RemoteBase |
     const rate = rates.get(id);
     if (rate && [n, rate.o, rate.r].every(Number.isFinite)) byId[id] = { n, ...rate };
   }
-  return { key: `${date} ${min}`, source: stock.source, estimated: stock.estimated, byId };
+  return { key: `${date} ${min}`, source: stock.source, estimated: stock.estimated, representative: stock.representative, byId };
 }
 
 export async function fetchWeather(date: string, min: number): Promise<string | null> {

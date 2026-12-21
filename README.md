@@ -508,3 +508,10 @@ export function makeBase(date: string, min: number): StationBase[] {
 - `GET /api/traffic?date&time`은 선택한 날짜의 통제 전후 시나리오와 15분 속도·교통량·혼잡도 배열을 반환합니다. 각 배열의 순서는 도로망과 같습니다. 시뮬레이션 시간 밖에서는 빈 배열을 반환합니다.
 - `GET /api/tashu/trips?date&time`은 대여소 사이 이동과 요청 시각 기준 대여·반납 분을 반환합니다. 선택한 날의 이력, SUMO 타슈 이동, 또는 가까운 같은 요일 이력을 사용합니다.
 - 지도 ‘교통’ 버튼에서 표시를 전환할 수 있습니다. 차량 상자는 집계 교통량의 시각화이며 자전거 이동 선은 대여소 사이를 보간합니다.
+
+### GitHub Pages
+
+`daedeok_sim`에서 `pixi run publish`로 공개 JSON을 내보내고 `demo-pages` PR을 준비합니다.
+정적 빌드는 `VITE_DATA_MODE=static VITE_BASE=/daejeon-traffic-sim/ npm run build`입니다.
+Pages 설정의 Source를 GitHub Actions로 지정하면 main에 병합된 빌드를 워크플로가 배포합니다.
+배포판은 과거 재현을 지원하며 날짜 파일이 없는 날에는 가까운 대표일을 표시합니다.

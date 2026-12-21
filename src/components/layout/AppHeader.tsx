@@ -1,4 +1,5 @@
 // 🎨 머리글: 로고, 탭, 실시간/과거 재현, 날짜와 시각
+import { isStatic } from '../../services/staticData';
 import { Chip } from '../ui/Chip';
 import { Panel } from '../ui/Panel';
 import { Segmented } from '../ui/Segmented';
@@ -24,11 +25,11 @@ interface Props {
 export function AppHeader({ tab, onTab, mode, onMode, date, onDate, time, onTime, weather, dataLabel, loading }: Props) {
   return (
     <Panel as="header" className="app-header">
-      <img alt="타슈로" src="/tashu-logo.png" />
+      <img alt="타슈로" src={`${import.meta.env.BASE_URL}tashu-logo.png`} />
       <h1>재배치 시뮬레이터</h1>
       <Segmented tabs value={tab} onChange={onTab} options={[{ label: '재배치', value: 1 }, { label: '대덕대교 시간 비교', value: 2 }]} />
       <div className="app-when">
-        <Segmented value={mode} onChange={onMode} options={[{ label: '실시간', value: 0 }, { label: '과거 재현', value: 1 }]} />
+        <Segmented value={mode} onChange={onMode} options={[{ label: '실시간', value: 0, disabled: isStatic, title: isStatic ? '배포판은 과거 재현만 지원합니다' : undefined }, { label: '과거 재현', value: 1 }]} />
         <input className="f" type="date" aria-label="날짜" value={date} disabled={!mode} onChange={(e) => onDate(e.target.value)} />
         <select className="f" aria-label="시작 시각" value={time} disabled={!mode} onChange={(e) => onTime(+e.target.value)}>
           {TIMES.map((m) => <option key={m} value={m}>{clock(m)}</option>)}

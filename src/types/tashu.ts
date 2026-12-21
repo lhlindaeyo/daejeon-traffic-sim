@@ -157,6 +157,7 @@ export interface RemoteBase {
   byId: Record<string, StationBase>;
   source: DataSource;
   estimated: boolean;
+  representative?: boolean;
 }
 export interface BridgeSpeed {
   scenario: 'pre' | 'post';

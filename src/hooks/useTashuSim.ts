@@ -6,6 +6,7 @@ import {
 } from '../features/simulation/relocation';
 import { PLACES, route } from '../features/simulation/bridge';
 import type { SceneView } from '../features/map/TashuScene';
+import { isStatic, staticManifest } from '../services/staticData';
 import { mockWeather } from '../mocks/demand';
 import { fetchBase, fetchBridge, fetchTraffic, fetchTrafficNet, fetchTrips, fetchWeather } from '../services/tashu';
 import type { BridgeSpeed, RemoteBase, TrafficNet, TrafficSlots, TashuTrip, Job, Route, SimResult, StationKind, TripSettings, TruckSettings } from '../types/tashu';
@@ -26,6 +27,13 @@ const INITIAL = { date: '2026-10-28', min: 1080 };
 export function useTashuSim() {
   /* ───────── 상태 ───────── */
   const [now, setNow] = useState(INITIAL);
+  useEffect(() => {
+    if (!isStatic) return;
+    void staticManifest().then((manifest) => {
+      const first = manifest?.dates[0];
+      if (first && first !== INITIAL.date) setNow((current) => current === INITIAL ? { ...current, date: first } : current);
+    });
+  }, []);
   const [mode, setModeS] = useState<0 | 1>(1);
   const [tab, setTabS] = useState<Tab>(1);
   const [truck, setTruck] = useState<TruckSettings>({ from: 1, cap: 20, onb: 0 });
@@ -109,7 +117,7 @@ export function useTashuSim() {
   const vbSource: 'sim' | 'default' | 'user' = vbTouched ? 'user' : hasSpeed ? 'sim' : 'default';
   const trip = { ...tripSettings,
     vb: vbTouched ? tripSettings.vb : hasSpeed ? Math.max(6, Math.min(30, Math.round(speed * 2) / 2)) : 10.5 };
-  const dataLabel = !remote ? '예시 수치' : remote.source === 'tashu-api' ? '실시간'
+  const dataLabel = !remote ? '예시 수치' : remote.representative ? '추정값(대표일)' : remote.source === 'tashu-api' ? '실시간'
     : remote.source === 'sumo-demo' ? '시뮬레이션(데모)' : '추정값';
 
   /* ───────── 재생 (1분 = 0.11초) ───────── */
@@ -194,6 +202,7 @@ export function useTashuSim() {
       }
     },
     setMode(m: 0 | 1) {
+      if (isStatic && m === 0) return;
       setModeS(m);
       if (m) return reset(now.date, now.min);
       const kst = new Date(Date.now() + 9 * 3600 * 1000);
