@@ -2,7 +2,7 @@
 import './ui.css';
 
 interface Props<V> {
-  options: { label: string; value: V }[];
+  options: { label: string; value: V; disabled?: boolean; title?: string }[];
   value: V;
   onChange: (v: V) => void;
   tabs?: boolean;
@@ -16,6 +16,8 @@ export function Segmented<V extends string | number>({ options, value, onChange,
       {options.map((o) => (
         <button
           key={o.value}
+          disabled={o.disabled}
+          title={o.title}
           role={tabs ? 'tab' : undefined}
           aria-selected={tabs ? value == o.value : undefined}
           aria-pressed={tabs ? undefined : value == o.value}

@@ -323,6 +323,7 @@ export function makeBase(date: string, min: number): StationBase[] {
 {
   "at": "2026-10-28T18:00:00+09:00",
   "estimated": false,
+  "source": "tashu-api",
   "stations": [
     { "id": "ST0020", "n": 0 },
     { "id": "ST0347", "n": 22 }
@@ -342,6 +343,7 @@ export function makeBase(date: string, min: number): StationBase[] {
   "from": "2026-10-28T18:00:00+09:00",
   "to": "2026-10-28T19:00:00+09:00",
   "model": "weekday-hourly-mean-v1",
+  "source": "history-mean",
   "stations": [
     { "id": "ST0020", "o": 4.2, "r": 1.1 },
     { "id": "ST0347", "o": 3.0, "r": 6.4 }
@@ -355,8 +357,19 @@ export function makeBase(date: string, min: number): StationBase[] {
 #### `GET /api/weather?date=2026-10-28&time=18:00`
 
 ```json
-{ "text": "맑음 14°C" }
+{ "text": "맑음 14°C", "source": "fixed" }
 ```
+
+#### `GET /api/bridge?date=2026-10-28&time=18:00`
+
+선택한 날짜의 통제 전후 시나리오(`scenario: "pre" | "post"`), `source: "sumo-demo"`, `demo_scale`과
+16:30~19:00의 `by_15min` 10칸을 반환합니다. 각 칸에는 `t` (HH:MM)와 `dunsan_to_research`,
+`research_to_dunsan` (km/h)이 있습니다. 화면은 출발 시각에 해당하는 방향별 속도를 0.5km/h 단위로
+반올림하고 6~30km/h 범위로 표시합니다. 해당 칸이 없으면 10.5km/h입니다.
+
+#### `GET /api/meta`
+
+`ok`, `built_at`, `history_range`, `demo_scale`, `control_start`, `stations`로 API 준비 상태를 확인합니다.
 
 #### 나중에: `GET /api/bus/arrivals?stop=...`
 
@@ -370,10 +383,14 @@ export function makeBase(date: string, min: number): StationBase[] {
 
 ### 9.4 프런트에 연결하는 방법
 
-1. `src/services/tashu.ts`에 위 API를 부르는 함수를 만듭니다 (`fetchStock`, `fetchDemand`, `fetchWeather`).
-2. `makeBase(date, min)`가 `startStock()`, `rates()` 대신 받아 온 값을 쓰도록 바꿉니다. 예: `makeBase(stock, demand)`.
-3. `src/hooks/useTashuSim.ts`의 `buildWorld()`와 `reset()`이 날짜·시각이 바뀔 때 API를 부르도록 비동기로 바꿉니다. 불러오는 동안 보여 줄 화면은 디자인과 상의합니다.
-4. 실제 데이터가 붙으면 머리글의 "예시 수치" 칩(`components/layout/AppHeader.tsx`)을 지웁니다.
+`src/services/tashu.ts`가 재고·수요·날씨·다리 속도를 불러옵니다. `useTashuSim`은 같은 날짜와 시각의
+응답만 반영하고, 재고와 수요를 가져오지 못하면 목업으로 계산합니다. 화면을 실행하려면
+`daedeok_sim`에서 `pixi run demo`를 실행합니다.
+
+- `AppHeader`의 새 props `dataLabel`, `loading`으로 출처와 불러오는 상태를 표시합니다. 재고 API의
+  `source`는 실시간(`tashu-api`), 복원 이력(`history-reconstructed`), SUMO(`sumo-demo`), 또는
+  날짜 유형별 평균(`typical`)입니다.
+- `TripConditions`의 새 prop `vbSource`는 다리 속도가 시뮬레이션, 기본값, 사용자 입력 중 어느 것인지 표시하는 데 쓰입니다.
 
 `src/types/tashu.ts`의 `StationBase { n, o, r }`가 이 값을 담는 모양입니다. 모양을 바꿀 일이 생기면 디자인 담당에게 먼저 알려 주세요.
 
@@ -409,7 +426,7 @@ export function makeBase(date: string, min: number): StationBase[] {
 - 개발 중에는 `vite.config.ts`에 프록시를 걸면 CORS 설정 없이 `/api`를 부를 수 있습니다.
 
   ```ts
-  server: { proxy: { '/api': 'http://localhost:3000' } }
+  server: { proxy: { '/api': process.env.DEMO_API_URL ?? 'http://127.0.0.1:3000' } }
   ```
 
 - 서버 언어와 프레임워크는 자유입니다. 위 응답 모양만 지켜 주세요.
@@ -484,3 +501,17 @@ export function makeBase(date: string, min: number): StationBase[] {
 **라이브러리**
 
 - [Three.js](https://threejs.org), [Pretendard](https://github.com/orioncactus/pretendard), [React](https://react.dev), [Vite](https://vite.dev)
+
+#### 3D 지도 데이터
+
+- `GET /api/traffic/network`는 차량 도로 최대 3,000개의 지도 좌표를 반환합니다. 지도에서 한 번 불러옵니다.
+- `GET /api/traffic?date&time`은 선택한 날짜의 통제 전후 시나리오와 15분 속도·교통량·혼잡도 배열을 반환합니다. 각 배열의 순서는 도로망과 같습니다. 시뮬레이션 시간 밖에서는 빈 배열을 반환합니다.
+- `GET /api/tashu/trips?date&time`은 대여소 사이 이동과 요청 시각 기준 대여·반납 분을 반환합니다. 선택한 날의 이력, SUMO 타슈 이동, 또는 가까운 같은 요일 이력을 사용합니다.
+- 지도 ‘교통’ 버튼에서 표시를 전환할 수 있습니다. 차량 상자는 집계 교통량의 시각화이며 자전거 이동 선은 대여소 사이를 보간합니다.
+
+### GitHub Pages
+
+`daedeok_sim`에서 `pixi run publish`로 공개 JSON을 내보내고 `demo-pages` PR을 준비합니다.
+정적 빌드는 `VITE_DATA_MODE=static VITE_BASE=/daejeon-traffic-sim/ npm run build`입니다.
+Pages 설정의 Source를 GitHub Actions로 지정하면 main에 병합된 빌드를 워크플로가 배포합니다.
+배포판은 과거 재현을 지원하며 날짜 파일이 없는 날에는 가까운 대표일을 표시합니다.

@@ -6,15 +6,18 @@ import {
 } from '../features/simulation/relocation';
 import { PLACES, route } from '../features/simulation/bridge';
 import type { SceneView } from '../features/map/TashuScene';
-import type { Job, Route, SimResult, StationKind, TripSettings, TruckSettings } from '../types/tashu';
+import { isStatic, staticManifest } from '../services/staticData';
+import { mockWeather } from '../mocks/demand';
+import { fetchBase, fetchBridge, fetchTraffic, fetchTrafficNet, fetchTrips, fetchWeather } from '../services/tashu';
+import type { BridgeSpeed, RemoteBase, TrafficNet, TrafficSlots, TashuTrip, Job, Route, SimResult, StationKind, TripSettings, TruckSettings } from '../types/tashu';
 
 export type Filter = 'all' | StationKind;
 export type Tab = 1 | 2;
 
 const calm = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
 
-function buildWorld(date: string, min: number) {
-  const base = makeBase(date, min);
+function buildWorld(date: string, min: number, remote?: RemoteBase | null) {
+  const base = makeBase(date, min, remote?.key === `${date} ${min}` ? remote : null);
   const before = simulate(base);
   return { base, before, info: judge(before) };
 }
@@ -24,10 +27,27 @@ const INITIAL = { date: '2026-10-28', min: 1080 };
 export function useTashuSim() {
   /* ───────── 상태 ───────── */
   const [now, setNow] = useState(INITIAL);
+  useEffect(() => {
+    if (!isStatic) return;
+    void staticManifest().then((manifest) => {
+      const first = manifest?.dates[0];
+      if (first && first !== INITIAL.date) setNow((current) => current === INITIAL ? { ...current, date: first } : current);
+    });
+  }, []);
   const [mode, setModeS] = useState<0 | 1>(1);
   const [tab, setTabS] = useState<Tab>(1);
   const [truck, setTruck] = useState<TruckSettings>({ from: 1, cap: 20, onb: 0 });
-  const world = useMemo(() => buildWorld(now.date, now.min), [now]);
+  const [remote, setRemote] = useState<RemoteBase | null>(null);
+  const [bridge, setBridge] = useState<BridgeSpeed | null>(null);
+  const [trafficNet, setTrafficNet] = useState<TrafficNet | null>(null);
+  const [trafficSlots, setTrafficSlots] = useState<TrafficSlots | null>(null);
+  const [tashuTrips, setTashuTrips] = useState<TashuTrip[]>([]);
+  const [tripSource, setTripSource] = useState('none');
+  const [showTraffic, setShowTraffic] = useState(true);
+  const [weather, setWeather] = useState(mockWeather);
+  const [loading, setLoading] = useState(true);
+  const [vbTouched, setVbTouched] = useState(false);
+  const world = useMemo(() => buildWorld(now.date, now.min, remote), [now, remote]);
   const { base, before, info } = world;
   const [first] = useState(() => seedJobs(info));
   const [jobs, setJobs] = useState<Job[]>(first.jobs);
@@ -40,8 +60,65 @@ export function useTashuSim() {
   const [t, setT] = useState(0);
   const [ba, setBa] = useState<0 | 1>(1);
   const [playing, setPlaying] = useState(false);
-  const [trip, setTrip] = useState<TripSettings>({ dir: 0, po: 3, pd: 0, dep: 30, vb: 10.5 });
+  const [tripSettings, setTrip] = useState<TripSettings>({ dir: 0, po: 3, pd: 0, dep: 30, vb: 10.5 });
   const [card, setCard] = useState<0 | 1 | 2>(2);
+
+  useEffect(() => {
+    let obsolete = false;
+    void Promise.all([fetchBase(now.date, now.min), fetchBridge(now.date, now.min), fetchWeather(now.date, now.min)])
+      .then(([base, speed, text]) => {
+        if (obsolete) return;
+        setRemote(base);
+        setBridge(speed);
+        setWeather(text ?? mockWeather);
+        setLoading(false);
+      });
+    return () => { obsolete = true; };
+  }, [now]);
+
+  useEffect(() => {
+    let obsolete = false;
+    void fetchTrafficNet().then((net) => { if (!obsolete) setTrafficNet(net); });
+    return () => { obsolete = true; };
+  }, []);
+  useEffect(() => {
+    let obsolete = false;
+    void Promise.all([fetchTraffic(now.date, now.min), fetchTrips(now.date, now.min)]).then(([slots, result]) => {
+      if (obsolete) return;
+      setTrafficSlots(slots);
+      setTashuTrips(result?.trips ?? []);
+      setTripSource(result?.source ?? 'none');
+    });
+    return () => { obsolete = true; };
+  }, [now]);
+
+  const changed = useCallback(() => {
+    setRan(null);
+    setT(0);
+    setPlaying(false);
+  }, []);
+  useEffect(() => {
+    if (!remote || remote.key !== `${now.date} ${now.min}`) return;
+    if (!hist.length) {
+      const seed = seedJobs(world.info);
+      setJobs(seed.jobs);
+      setSel(seed.sel);
+      setSrc(null);
+    }
+    changed();
+    // Read the current edit history when a new world arrives.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [now, remote, world, changed]);
+
+  const depart = now.min + tripSettings.dep;
+  const bin = bridge?.by15.find((row) => row.t <= depart && depart < row.t + 15);
+  const speed = tripSettings.dir === 0 ? bin?.d0 : bin?.d1;
+  const hasSpeed = typeof speed === 'number' && Number.isFinite(speed);
+  const vbSource: 'sim' | 'default' | 'user' = vbTouched ? 'user' : hasSpeed ? 'sim' : 'default';
+  const trip = { ...tripSettings,
+    vb: vbTouched ? tripSettings.vb : hasSpeed ? Math.max(6, Math.min(30, Math.round(speed * 2) / 2)) : 10.5 };
+  const dataLabel = !remote ? '예시 수치' : remote.representative ? '추정값(대표일)' : remote.source === 'tashu-api' ? '실시간'
+    : remote.source === 'sumo-demo' ? '시뮬레이션(데모)' : '추정값';
 
   /* ───────── 재생 (1분 = 0.11초) ───────── */
   useEffect(() => {
@@ -65,17 +142,20 @@ export function useTashuSim() {
   const used = useMemo(() => new Set(jobs.flatMap((j) => (j.a != null ? [j.a, j.b] : [j.b]))), [jobs]);
 
   /* ───────── 동작 ───────── */
-  const changed = () => {
-    setRan(null);
-    setT(0);
-    setPlaying(false);
-  };
   const save = () => setHist((h) => [...h, jobs]);
 
   const reset = (date: string, min: number) => {
     const w = buildWorld(date, min);
     const s = seedJobs(w.info);
     setNow({ date, min });
+    setRemote(null);
+    setBridge(null);
+    setTrafficSlots(null);
+    setTashuTrips([]);
+    setTripSource('none');
+    setWeather(mockWeather);
+    setLoading(true);
+    setVbTouched(false);
     setJobs(s.jobs);
     setHist([]);
     setSel(s.sel);
@@ -122,11 +202,12 @@ export function useTashuSim() {
       }
     },
     setMode(m: 0 | 1) {
+      if (isStatic && m === 0) return;
       setModeS(m);
       if (m) return reset(now.date, now.min);
-      const d = new Date();
-      const k = Math.max(300, Math.min(1370, Math.floor((d.getHours() * 60 + d.getMinutes()) / 10) * 10));
-      reset(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`, k);
+      const kst = new Date(Date.now() + 9 * 3600 * 1000);
+      const min = Math.floor((kst.getUTCHours() * 60 + kst.getUTCMinutes()) / 10) * 10;
+      reset(kst.toISOString().slice(0, 10), Math.max(300, Math.min(1370, min)));
     },
     setDate: (date: string) => date && reset(date, now.min),
     setTime: (min: number) => reset(now.date, min),
@@ -178,9 +259,12 @@ export function useTashuSim() {
     },
     setBa,
     setDir(dir: 0 | 1) {
-      if (dir != trip.dir) setTrip({ ...trip, dir, po: trip.pd, pd: trip.po });
+      if (dir != trip.dir) setTrip((value) => ({ ...value, dir, po: value.pd, pd: value.po }));
     },
-    setTrip: (p: Partial<TripSettings>) => setTrip({ ...trip, ...p }),
+    setTrip(p: Partial<TripSettings>) {
+      if (p.vb !== undefined) setVbTouched(true);
+      setTrip((value) => ({ ...value, ...p }));
+    },
     chooseCard(k: 0 | 1 | 2) {
       if (k == 2 && !ran) {
         run(false);
@@ -239,6 +323,10 @@ export function useTashuSim() {
   const sceneView = useMemo<SceneView>(
     () => ({
       tab,
+      traffic: trafficNet && trafficSlots ? { net: trafficNet, slots: trafficSlots, startMin: now.min } : null,
+      trips: tashuTrips,
+      clock: tab === 1 ? t : trip.dep,
+      showTraffic,
       value,
       status,
       visible: (i) => tab == 2 || shown(i) || used.has(i),
@@ -252,13 +340,14 @@ export function useTashuSim() {
       origin,
       dest,
     }),
-    [tab, value, status, shown, used, info, jobs, truck.from, plan, ran, ba, t, sel, src, routes, activeCard, origin, dest],
+    [tab, trafficNet, trafficSlots, now.min, tashuTrips, showTraffic, trip.dep, value, status, shown, used, info, jobs, truck.from, plan, ran, ba, t, sel, src, routes, activeCard, origin, dest],
   );
 
   return {
     now, mode, tab, truck, jobs, canUndo: hist.length > 0, sel, src, filter, dong, ran, t, ba, playing, trip,
     info, base, plan, rows, counts, detail, summary,
     routes, activeCard, origin, dest,
+    dataLabel, weather, loading, vbSource, tripSource, setShowTraffic,
     sceneView, actions,
   };
 }

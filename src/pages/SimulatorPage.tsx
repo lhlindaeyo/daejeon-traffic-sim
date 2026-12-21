@@ -16,7 +16,6 @@ import { useTashuSim } from '../hooks/useTashuSim';
 import { DEPOTS, DONGS, STATIONS } from '../features/simulation/stations';
 import { PLACES } from '../features/simulation/bridge';
 import type { TashuScene } from '../features/map/TashuScene';
-import { mockWeather } from '../mocks/demand';
 import { clock as fmt } from '../utils/format';
 
 export function SimulatorPage() {
@@ -41,7 +40,7 @@ export function SimulatorPage() {
       mode={sim.mode} onMode={a.setMode}
       date={sim.now.date} onDate={a.setDate}
       time={sim.now.min} onTime={a.setTime}
-      weather={mockWeather}
+      weather={sim.weather} dataLabel={sim.dataLabel} loading={sim.loading}
     />
   );
 
@@ -49,7 +48,7 @@ export function SimulatorPage() {
 
   return (
     <>
-      <MapStage view={sim.sceneView} onPick={onPick} sceneRef={scene}>
+      <MapStage view={sim.sceneView} onPick={onPick} sceneRef={scene} onTraffic={sim.setShowTraffic} tripSource={sim.tripSource}>
         {showHint && <MapHint loadingFrom={sim.src != null ? STATIONS[sim.src].name : null} onCancel={a.cancelLoad} />}
       </MapStage>
       {tab == 1 ? (
@@ -120,6 +119,7 @@ export function SimulatorPage() {
           left={
             <TripConditions
               trip={sim.trip}
+              vbSource={sim.vbSource}
               origins={PLACES[sim.trip.dir]}
               dests={PLACES[1 - sim.trip.dir]}
               clock={clock}
